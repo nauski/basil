@@ -1,0 +1,497 @@
+# BASIL Implementation Artifact Schemas
+# Defines the structure and validation rules for implementation artifacts
+
+version: "1.0"
+
+# Artifact ID conventions
+id_formats:
+  slice: "SL-###"
+  pull_request: "PR-###"
+  bug: "BUG-###"
+  hotfix: "HF-###"
+  drift: "DRIFT-###"
+  security_finding: "SEC-###"
+  # Inherited from BASIL
+  requirement: "REQ-###"
+  functional_requirement: "FR-###"
+  non_functional_requirement: "NFR-###"
+  use_case: "UC-###"
+  acceptance_test: "AT-###"
+  architecture_decision: "ADR-###"
+
+# Slice artifact schema
+slice:
+  description: "A vertical slice of functionality to implement"
+  required_fields:
+    - id
+    - name
+    - component
+    - requirements
+    - use_cases
+    - acceptance_tests
+    - status
+  optional_fields:
+    - dependencies
+    - estimated_complexity
+    - tests_written
+    - tests_passing
+    - pr_number
+    - merged
+    - assigned_agent
+    - notes
+  field_definitions:
+    id:
+      type: string
+      pattern: "^SL-\\d{3}$"
+      example: "SL-001"
+    name:
+      type: string
+      max_length: 100
+      example: "Hacker News Ingestion"
+    component:
+      type: string
+      description: "Target service/module"
+      example: "ingestion-service"
+    requirements:
+      type: array
+      items:
+        type: string
+        pattern: "^FR-\\d{3}$"
+      min_items: 1
+      example: ["FR-101"]
+    use_cases:
+      type: array
+      items:
+        type: string
+        pattern: "^UC-\\d{3}$"
+      min_items: 1
+      example: ["UC-101"]
+    acceptance_tests:
+      type: array
+      items:
+        type: string
+        pattern: "^AT-\\d{3}\\.\\d+$"
+      min_items: 1
+      example: ["AT-101.1", "AT-101.2"]
+    dependencies:
+      type: array
+      items:
+        type: string
+        pattern: "^SL-\\d{3}$"
+      description: "Other slices this depends on"
+      example: []
+    estimated_complexity:
+      type: enum
+      values: [small, medium, large]
+      default: medium
+    status:
+      type: enum
+      values: [planned, tests_written, in_progress, review, complete]
+      default: planned
+    tests_written:
+      type: boolean
+      default: false
+    tests_passing:
+      type: boolean
+      default: false
+    pr_number:
+      type: integer
+      nullable: true
+    merged:
+      type: boolean
+      default: false
+    assigned_agent:
+      type: string
+      nullable: true
+    notes:
+      type: string
+      nullable: true
+
+# Implementation record (extends BASIL requirement)
+implementation:
+  description: "Implementation details for a requirement"
+  required_fields:
+    - status
+  optional_fields:
+    - slice
+    - pr
+    - merged_at
+    - components
+    - code_coverage
+    - notes
+  field_definitions:
+    status:
+      type: enum
+      values: [not_started, in_progress, implemented, tested]
+      default: not_started
+    slice:
+      type: string
+      pattern: "^SL-\\d{3}$"
+      nullable: true
+    pr:
+      type: string
+      pattern: "^PR-\\d{3}$"
+      nullable: true
+    merged_at:
+      type: datetime
+      nullable: true
+    components:
+      type: array
+      items:
+        type: object
+        properties:
+          path:
+            type: string
+            description: "Relative path to source file"
+          type:
+            type: enum
+            values: [source, test, config, migration]
+      example:
+        - path: "src/services/ingestion/src/hackernews.py"
+          type: source
+        - path: "src/services/ingestion/tests/test_hackernews.py"
+          type: test
+    code_coverage:
+      type: number
+      min: 0
+      max: 100
+      nullable: true
+    notes:
+      type: string
+      nullable: true
+
+# Bug report schema
+bug:
+  description: "Defect report and tracking"
+  required_fields:
+    - id
+    - title
+    - severity
+    - status
+    - reporter
+    - reported_date
+  optional_fields:
+    - description
+    - steps_to_reproduce
+    - expected_behavior
+    - actual_behavior
+    - environment
+    - related_requirements
+    - slice
+    - pr_number
+    - regression_test
+    - root_cause
+    - fix_notes
+  field_definitions:
+    id:
+      type: string
+      pattern: "^BUG-\\d{3}$"
+    title:
+      type: string
+      max_length: 200
+    severity:
+      type: enum
+      values: [critical, high, medium, low]
+    status:
+      type: enum
+      values: [open, triaged, analyzing, fixing, fixed, verified, closed, wontfix]
+    reporter:
+      type: string
+    reported_date:
+      type: datetime
+    description:
+      type: string
+    steps_to_reproduce:
+      type: array
+      items:
+        type: string
+    expected_behavior:
+      type: string
+    actual_behavior:
+      type: string
+    environment:
+      type: object
+      properties:
+        version:
+          type: string
+        environment:
+          type: enum
+          values: [development, staging, production]
+    related_requirements:
+      type: array
+      items:
+        type: string
+        pattern: "^FR-\\d{3}$"
+    slice:
+      type: string
+      pattern: "^SL-\\d{3}$"
+      nullable: true
+    pr_number:
+      type: integer
+      nullable: true
+    regression_test:
+      type: string
+      description: "Path to regression test file"
+      nullable: true
+    root_cause:
+      type: string
+      nullable: true
+    fix_notes:
+      type: string
+      nullable: true
+
+# Security finding schema
+security_finding:
+  description: "Security review finding"
+  required_fields:
+    - id
+    - severity
+    - category
+    - location
+    - description
+    - status
+  optional_fields:
+    - impact
+    - recommendation
+    - proof_of_concept
+    - fixed_in_pr
+    - waiver_reason
+  field_definitions:
+    id:
+      type: string
+      pattern: "^SEC-\\d{3}$"
+    severity:
+      type: enum
+      values: [critical, high, medium, low]
+    category:
+      type: enum
+      values:
+        - injection
+        - broken_auth
+        - sensitive_data_exposure
+        - xxe
+        - broken_access_control
+        - security_misconfiguration
+        - xss
+        - insecure_deserialization
+        - vulnerable_components
+        - insufficient_logging
+        - other
+    location:
+      type: string
+      description: "file:line format"
+      example: "src/handlers.py:45"
+    description:
+      type: string
+    status:
+      type: enum
+      values: [open, in_progress, fixed, accepted_risk, false_positive]
+    impact:
+      type: string
+      nullable: true
+    recommendation:
+      type: string
+      nullable: true
+    proof_of_concept:
+      type: string
+      nullable: true
+    fixed_in_pr:
+      type: integer
+      nullable: true
+    waiver_reason:
+      type: string
+      nullable: true
+      description: "Required if status is accepted_risk"
+
+# Drift record schema
+drift:
+  description: "Implementation deviation from specification"
+  required_fields:
+    - id
+    - requirement
+    - type
+    - description
+    - specification
+    - implementation
+    - date
+    - justified
+  optional_fields:
+    - justification
+    - adr
+    - action_required
+  field_definitions:
+    id:
+      type: string
+      pattern: "^DRIFT-\\d{3}$"
+    requirement:
+      type: string
+      pattern: "^FR-\\d{3}$"
+    type:
+      type: enum
+      values: [enhancement, deviation, reduction, change]
+      description: |
+        enhancement: Implementation adds to spec (usually acceptable)
+        deviation: Implementation differs from spec (needs review)
+        reduction: Implementation removes from spec (usually problematic)
+        change: Spec was updated post-baseline
+    description:
+      type: string
+    specification:
+      type: string
+      description: "What the spec says"
+    implementation:
+      type: string
+      description: "What was actually implemented"
+    date:
+      type: datetime
+    justified:
+      type: boolean
+    justification:
+      type: string
+      nullable: true
+      description: "Required if justified is true"
+    adr:
+      type: string
+      pattern: "^ADR-\\d{3}$"
+      nullable: true
+      description: "Reference to ADR if decision was documented"
+    action_required:
+      type: string
+      nullable: true
+      description: "Required if justified is false"
+
+# Feature flag schema
+feature_flag:
+  description: "Feature flag for incomplete or experimental features"
+  required_fields:
+    - name
+    - description
+    - enabled
+  optional_fields:
+    - target_slice
+    - owner
+    - rollout_percentage
+    - created_date
+    - target_removal_date
+  field_definitions:
+    name:
+      type: string
+      pattern: "^[A-Z][A-Z0-9_]+$"
+      example: "ENABLE_REDDIT_INGESTION"
+    description:
+      type: string
+    enabled:
+      type: boolean
+      default: false
+    target_slice:
+      type: string
+      pattern: "^SL-\\d{3}$"
+      nullable: true
+    owner:
+      type: string
+      nullable: true
+    rollout_percentage:
+      type: integer
+      min: 0
+      max: 100
+      nullable: true
+    created_date:
+      type: datetime
+      nullable: true
+    target_removal_date:
+      type: datetime
+      nullable: true
+      description: "When the flag should be removed (feature fully shipped)"
+
+# Gate status schema
+gate_status:
+  description: "Implementation gate status"
+  field_definitions:
+    status:
+      type: enum
+      values: [not_started, in_progress, blocked, passed]
+    started_date:
+      type: datetime
+      nullable: true
+    passed_date:
+      type: datetime
+      nullable: true
+    artifacts:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          status:
+            type: enum
+            values: [not_started, in_progress, complete]
+          path:
+            type: string
+            nullable: true
+    blockers:
+      type: array
+      items:
+        type: string
+    notes:
+      type: string
+      nullable: true
+
+# History entry schema
+history_entry:
+  description: "Agent activity log entry"
+  required_fields:
+    - timestamp
+    - action
+    - agent
+    - gate
+  optional_fields:
+    - details
+    - slice
+    - pr
+    - artifacts_created
+    - artifacts_updated
+  field_definitions:
+    timestamp:
+      type: datetime
+    action:
+      type: string
+      example: "Created slice plans"
+    agent:
+      type: enum
+      values:
+        - orchestrator
+        - builder
+        - test-implementer
+        - contract-schema
+        - integrator
+        - refactorer
+        - security-quality
+        - performance-reliability
+        - release-engineer
+        - bug-triage
+        - traceability
+    gate:
+      type: integer
+      min: 8
+      max: 12
+    details:
+      type: string
+      nullable: true
+    slice:
+      type: string
+      pattern: "^SL-\\d{3}$"
+      nullable: true
+    pr:
+      type: integer
+      nullable: true
+    artifacts_created:
+      type: array
+      items:
+        type: string
+      nullable: true
+    artifacts_updated:
+      type: array
+      items:
+        type: string
+      nullable: true

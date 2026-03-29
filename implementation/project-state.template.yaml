@@ -1,0 +1,208 @@
+# BASIL Implementation Project State Template
+# Copy this file to your project directory as project-state.yaml
+# The orchestrator will maintain this file
+
+metadata:
+  project_name: ""
+  basil_project_path: ""
+  created_date: ""
+  last_updated: ""
+  created_by: "orchestrator"
+  basil_version: "1.0"
+
+# Current implementation phase
+current_gate: 8
+
+# Gate status tracking
+gates:
+  gate_8:
+    name: "Development Readiness"
+    status: not_started  # not_started | in_progress | blocked | passed
+    started_date: null
+    passed_date: null
+    artifacts:
+      - name: "slice_plans"
+        status: not_started
+        path: "docs/gate-8-dev-readiness/slice-plans/"
+      - name: "contract_baseline"
+        status: not_started
+        path: "contracts/"
+      - name: "dev_environment"
+        status: not_started
+        path: "docs/gate-8-dev-readiness/dev-environment.md"
+    blockers: []
+    notes: ""
+
+  gate_9:
+    name: "Slice Implementation"
+    status: not_started
+    started_date: null
+    passed_date: null
+    slices_total: 0
+    slices_complete: 0
+    slices_in_progress: []
+    artifacts: []
+    blockers: []
+    notes: ""
+
+  gate_10:
+    name: "Integrated System"
+    status: not_started
+    started_date: null
+    passed_date: null
+    artifacts:
+      - name: "e2e_tests_passing"
+        status: not_started
+      - name: "performance_validated"
+        status: not_started
+      - name: "security_reviewed"
+        status: not_started
+    blockers: []
+    notes: ""
+
+  gate_11:
+    name: "Release Readiness"
+    status: not_started
+    started_date: null
+    passed_date: null
+    artifacts:
+      - name: "deployment_plan"
+        status: not_started
+        path: "docs/gate-11-release/deployment-plan.md"
+      - name: "rollback_plan"
+        status: not_started
+        path: "docs/gate-11-release/rollback-plan.md"
+      - name: "runbooks"
+        status: not_started
+        path: "docs/gate-11-release/runbooks/"
+      - name: "release_notes"
+        status: not_started
+        path: "docs/gate-11-release/release-notes.md"
+      - name: "security_signoff"
+        status: not_started
+      - name: "monitoring_configured"
+        status: not_started
+    blockers: []
+    notes: ""
+
+  gate_12:
+    name: "Post-Release"
+    status: not_started
+    started_date: null
+    passed_date: null
+    artifacts:
+      - name: "production_validation"
+        status: not_started
+        path: "docs/gate-12-post-release/production-validation.md"
+      - name: "metrics_report"
+        status: not_started
+        path: "docs/gate-12-post-release/metrics-report.md"
+    blockers: []
+    notes: ""
+
+# Slice definitions (populated during Gate 8)
+slices: []
+# Example slice structure:
+# - id: "SL-001"
+#   name: "Hacker News Ingestion"
+#   component: "ingestion-service"
+#   requirements:
+#     - "FR-101"
+#   use_cases:
+#     - "UC-101"
+#   acceptance_tests:
+#     - "AT-101.1"
+#     - "AT-101.2"
+#     - "AT-101.3"
+#   dependencies: []
+#   estimated_complexity: medium  # small | medium | large
+#   status: planned  # planned | tests_written | in_progress | review | complete
+#   tests_written: false
+#   tests_passing: false
+#   pr_number: null
+#   pr_url: null
+#   merged: false
+#   merged_at: null
+#   assigned_agent: null
+#   notes: ""
+
+# Implementation tracking
+implementation:
+  trunk_status: unknown  # green | red | unknown
+  last_ci_check: null
+  last_merge: null
+  feature_flags: []
+  # Example feature flag:
+  # - name: "ENABLE_REDDIT_INGESTION"
+  #   description: "Reddit ingestion (SL-003 incomplete)"
+  #   enabled: false
+  #   target_slice: "SL-003"
+
+# Bug tracking
+bugs: []
+# Example bug:
+# - id: "BUG-001"
+#   title: "Content with special characters causes crash"
+#   severity: high
+#   status: open  # open | triaged | fixing | fixed | verified | closed
+#   slice: null
+#   pr_number: null
+#   notes: ""
+
+# Agent activity history
+history: []
+# Example history entry:
+# - timestamp: "2026-01-19T10:00:00Z"
+#   action: "Created slice plans"
+#   agent: "orchestrator"
+#   gate: 8
+#   details: "Created 15 slices from 49 requirements"
+
+# Coverage metrics (updated by traceability agent)
+coverage:
+  requirements:
+    total: 0
+    implemented: 0
+    tested: 0
+    not_started: 0
+  by_priority:
+    must_have:
+      total: 0
+      implemented: 0
+      percentage: 0
+    should_have:
+      total: 0
+      implemented: 0
+      percentage: 0
+    could_have:
+      total: 0
+      implemented: 0
+      percentage: 0
+  acceptance_tests:
+    total: 0
+    passing: 0
+    failing: 0
+    not_implemented: 0
+
+# Quality metrics
+quality:
+  security:
+    last_review: null
+    critical_findings: 0
+    high_findings: 0
+    status: not_reviewed  # not_reviewed | in_progress | passed | failed
+  performance:
+    last_test: null
+    all_targets_met: null
+    status: not_tested
+  code_coverage:
+    percentage: 0
+    last_measured: null
+
+# Release information (populated at Gate 11)
+release:
+  version: null
+  target_date: null
+  status: not_planned  # not_planned | planning | ready | released
+  release_notes_path: null
+  deployment_plan_path: null
