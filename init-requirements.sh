@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 #
-# Initialize a new project with the requirements engineering agent team
+# Initialize a new project with the requirements engineering agent team (Gates 0-7)
 #
-# Usage: ./init-project.sh /path/to/new/project [project-name]
+# Usage: ./init-requirements.sh /path/to/new/project [project-name]
 #
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PHASE_DIR="$SCRIPT_DIR/requirements"
 
 # Colors for output
 RED='\033[0;31m'
@@ -25,7 +26,7 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") <target-directory> [project-name]
 
-Initialize a new project with the requirements engineering agent team.
+Initialize a new project with the requirements engineering agent team (Phase 1: Gates 0-7).
 
 Arguments:
     target-directory    Path to the new project directory (will be created if needed)
@@ -34,6 +35,9 @@ Arguments:
 Example:
     $(basename "$0") ~/projects/customer-portal "Customer Portal"
     $(basename "$0") ./my-new-project
+
+After requirements are complete (Gate 7), run init-implementation.sh to add the
+implementation agent team (Phase 2: Gates 8-12).
 
 EOF
     exit 1
@@ -49,7 +53,7 @@ PROJECT_NAME="${2:-$(basename "$TARGET_DIR")}"
 TODAY=$(date +%Y-%m-%d)
 
 print_info "Initializing requirements engineering project"
-print_info "  Blueprint: $SCRIPT_DIR"
+print_info "  Blueprint: $PHASE_DIR"
 print_info "  Target:    $TARGET_DIR"
 print_info "  Project:   $PROJECT_NAME"
 echo ""
@@ -100,7 +104,7 @@ print_success "Directory structure created"
 if [[ "$SKIP_AGENTS" != true ]]; then
     print_info "Copying agent definitions..."
 
-    for agent_file in "$SCRIPT_DIR/agents"/*.md; do
+    for agent_file in "$PHASE_DIR/agents"/*.md; do
         if [[ -f "$agent_file" ]]; then
             cp "$agent_file" "$TARGET_DIR/.claude/agents/"
             print_success "  $(basename "$agent_file")"
@@ -110,8 +114,8 @@ fi
 
 # Copy schemas
 print_info "Copying schemas..."
-if [[ -f "$SCRIPT_DIR/schemas/artifacts.yaml" ]]; then
-    cp "$SCRIPT_DIR/schemas/artifacts.yaml" "$TARGET_DIR/schemas/"
+if [[ -f "$PHASE_DIR/schemas/artifacts.yaml" ]]; then
+    cp "$PHASE_DIR/schemas/artifacts.yaml" "$TARGET_DIR/schemas/"
     print_success "  artifacts.yaml"
 fi
 
@@ -120,23 +124,16 @@ print_info "Creating project-state.yaml..."
 if [[ -f "$TARGET_DIR/project-state.yaml" ]]; then
     print_warn "project-state.yaml already exists, skipping"
 else
-    if [[ -f "$SCRIPT_DIR/project-state.template.yaml" ]]; then
+    if [[ -f "$PHASE_DIR/project-state.template.yaml" ]]; then
         # Copy and customize the template
         sed -e "s/^project_name: \"\"/project_name: \"$PROJECT_NAME\"/" \
             -e "s/^created_date: \"\"/created_date: \"$TODAY\"/" \
             -e "s/^last_updated: \"\"/last_updated: \"$TODAY\"/" \
-            "$SCRIPT_DIR/project-state.template.yaml" > "$TARGET_DIR/project-state.yaml"
+            "$PHASE_DIR/project-state.template.yaml" > "$TARGET_DIR/project-state.yaml"
         print_success "project-state.yaml created"
     else
-        print_error "Template not found: $SCRIPT_DIR/project-state.template.yaml"
+        print_error "Template not found: $PHASE_DIR/project-state.template.yaml"
     fi
-fi
-
-# Copy README as PROCESS.md (to not conflict with project's own README)
-print_info "Copying process documentation..."
-if [[ -f "$SCRIPT_DIR/README.md" ]]; then
-    cp "$SCRIPT_DIR/README.md" "$TARGET_DIR/PROCESS.md"
-    print_success "  PROCESS.md (requirements engineering guide)"
 fi
 
 # Create a minimal .gitignore if none exists
@@ -161,7 +158,7 @@ GITIGNORE
 fi
 
 echo ""
-print_success "Project initialized successfully!"
+print_success "Requirements project initialized successfully!"
 echo ""
 echo -e "${BLUE}Next steps:${NC}"
 echo ""
